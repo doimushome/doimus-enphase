@@ -1,0 +1,29 @@
+{
+  "schema": {
+    "type": "object",
+    "properties": {
+      "host": {
+        "type": "string",
+        "title": "Envoy IP address or hostname",
+        "placeholder": "192.168.1.60",
+        "description": "LAN address of the Enphase Envoy gateway (e.g. 192.168.1.60 or envoy.local)."
+      },
+      "token": {
+        "type": "string",
+        "title": "Enphase access token",
+        "format": "password",
+        "advanced": true,
+        "description": "Optional bearer token for newer Envoy firmware (the /api/v1/production endpoint). Leave empty to try the local production.json endpoint first."
+      },
+      "poll_seconds": {
+        "type": "integer",
+        "title": "Poll interval (seconds)",
+        "default": 60,
+        "minimum": 10,
+        "maximum": 3600,
+        "advanced": true
+      }
+    },
+    "required": ["host"]
+  }
+}

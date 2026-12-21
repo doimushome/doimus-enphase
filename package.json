@@ -1,0 +1,23 @@
+{
+  "name": "doimus-enphase",
+  "version": "0.1.0",
+  "description": "Local Enphase Envoy solar production telemetry for Doimus",
+  "license": "MIT",
+  "main": "index.js",
+  "doimus": {
+    "type": "native",
+    "permissions": [
+      "devices:virtual"
+    ],
+    "test_action": "testConfig"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/doimushome/doimus-enphase.git"
+  },
+  "bugs": "https://github.com/doimushome/doimus-enphase/issues",
+  "homepage": "https://github.com/doimushome/doimus-enphase#readme"
+}
