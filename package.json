@@ -1,6 +1,6 @@
 {
   "name": "doimus-enphase",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Local Enphase Envoy solar production telemetry for Doimus",
   "license": "MIT",
   "main": "index.js",
