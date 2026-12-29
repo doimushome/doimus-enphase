@@ -64,10 +64,6 @@ function num(value, fallback) {
   return Number.isFinite(n) ? n : fallback;
 }
 
-function clamp(n, lo, hi) {
-  return Math.min(hi, Math.max(lo, n));
-}
-
 function round(n, places) {
   const factor = 10 ** places;
   return Math.round(n * factor) / factor;
@@ -101,7 +97,15 @@ function readConfig(raw) {
   return {
     host: String(cfg.host || "").trim(),
     token: String(cfg.token || "").trim(),
-    pollMs: Math.round(clamp(num(cfg.poll_seconds, 60), 10, 3600) * 1000),
+    pollMs: Math.round(Math.min(3600, Math.max(10, num(cfg.poll_seconds, 60))) * 1000),
+  };
+}
+
+function readingFrom(power, todayWh, totalWh) {
+  return {
+    pv_power_w: round(Math.max(0, power ?? 0), 0),
+    today_production_kwh: round(Math.max(0, todayWh ?? 0) / 1000, 2),
+    total_production_kwh: round(Math.max(0, totalWh ?? 0) / 1000, 2),
   };
 }
 
@@ -119,11 +123,7 @@ function parseProductionJson(payload) {
   if (power === null && todayWh === null && totalWh === null) {
     throw new Error("production.json reading has no power or energy values");
   }
-  return {
-    pv_power_w: round(Math.max(0, power ?? 0), 0),
-    today_production_kwh: round(Math.max(0, todayWh ?? 0) / 1000, 2),
-    total_production_kwh: round(Math.max(0, totalWh ?? 0) / 1000, 2),
-  };
+  return readingFrom(power, todayWh, totalWh);
 }
 
 function parseProductionV1(payload) {
@@ -136,11 +136,7 @@ function parseProductionV1(payload) {
   if (power === null && todayWh === null && totalWh === null) {
     throw new Error("/api/v1/production has no wattsNow or watt-hours values");
   }
-  return {
-    pv_power_w: round(Math.max(0, power ?? 0), 0),
-    today_production_kwh: round(Math.max(0, todayWh ?? 0) / 1000, 2),
-    total_production_kwh: round(Math.max(0, totalWh ?? 0) / 1000, 2),
-  };
+  return readingFrom(power, todayWh, totalWh);
 }
 
 async function getJson(url, headers = {}) {
@@ -284,7 +280,7 @@ function meterDevice(current, reading) {
   };
 }
 
-function publishCard(current, reading = current.lastReading, error = current.lastError) {
+function publishCard(current, reading, error) {
   const patch = cardPatch(current, reading, error);
   const subtitle = patch.status_text;
   if (!current.cardRegistered) {
